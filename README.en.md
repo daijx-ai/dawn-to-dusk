@@ -58,7 +58,11 @@ The Hermes capture helper at `Integrations/Hermes/chaoxi-capture/scripts/capture
 
 ## Version
 
-**1.3.0 (build 18)**
+**1.3.1 (build 19)**
+
+The yellow overdue strip at the top now only shows something due today; unfinished one-time items from earlier days stay on the timeline but no longer occupy the strip.
+
+### 1.3.0 (build 18)
 
 This version adds the local `--change` interface (edit, delete and restore, one-time reschedule, complete/reopen, skip and pause) and up to 31-day range queries with the fields needed for safe changes. Skipped repeating items stay visible with one-click restore, and Settings lists recent external changes for undo.
 
