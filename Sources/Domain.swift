@@ -272,6 +272,14 @@ enum AgendaClock {
         }
         return result.sorted { $0.due! < $1.due! }
     }
+    /// Top due strip: only reminders due since today's local midnight. Earlier unfinished
+    /// occurrences stay on the timeline but no longer occupy the strip.
+    static func dueAlert(items: [AgendaItem], now: Date) -> Occurrence? {
+        let today = startOfDay(now)
+        return overdue(items: items, now: now).last { o in
+            !o.item.isTentative && o.item.reminderEnabled && (o.due ?? .distantPast) >= today && (o.remindAt ?? .distantFuture) <= now
+        }
+    }
     static func earlierUnscheduled(items: [AgendaItem], now: Date) -> [Occurrence] {
         let today = startOfDay(now)
         return items.compactMap { item -> Occurrence? in

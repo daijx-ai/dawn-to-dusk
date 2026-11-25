@@ -143,6 +143,21 @@ import Darwin
         let twentyDaysOld = AgendaItem(title: "二十天前", date: date(2026, 9, 22), timeMinutes: 540)
         var completedOld = twentyDaysOld; completedOld.id = UUID(); completedOld.completedDays = ["2026-09-22"]
         try expect(AgendaClock.overdue(items: [twentyDaysOld, completedOld], now: now).map(\.id) == [AgendaClock.occurrences(items: [twentyDaysOld], on: twentyDaysOld.date)[0].id], "twenty day old unfinished retained completed excluded")
+        let alertNow = date(2026, 10, 12, 11)
+        let yesterdayTrip = AgendaItem(title: "昨日出行", date: date(2026, 10, 11), timeMinutes: 460)
+        let todayTrip = AgendaItem(title: "今日出行", date: date(), timeMinutes: 460)
+        var postponedToToday = yesterdayTrip; postponedToToday.id = UUID(); postponedToToday.postponedTimes = ["2026-10-11": date(2026, 10, 12, 10)]
+        let dailyAlert = AgendaItem(title: "每日作息", date: date(2026, 10, 1), timeMinutes: 480, repeatRule: .daily)
+        var tentativeToday = todayTrip; tentativeToday.id = UUID(); tentativeToday.isTentative = true
+        var yesterdaySnoozed = yesterdayTrip; yesterdaySnoozed.id = UUID(); yesterdaySnoozed.snoozes = ["2026-10-11": date(2026, 10, 12, 10, 30)]
+        try expect(AgendaClock.dueAlert(items: [yesterdayTrip], now: alertNow) == nil, "due strip skips yesterday 07:40 unfinished one-off")
+        try expect(AgendaClock.overdue(items: [yesterdayTrip], now: alertNow).count == 1 && !AgendaClock.occurrences(items: [yesterdayTrip], on: date(2026, 10, 11))[0].isCompleted, "yesterday unfinished stays overdue on timeline and is not auto-completed")
+        try expect(AgendaClock.dueAlert(items: [todayTrip], now: alertNow)?.item.id == todayTrip.id, "due strip shows today 07:40 unfinished one-off")
+        try expect(AgendaClock.dueAlert(items: [yesterdayTrip, todayTrip], now: alertNow)?.item.id == todayTrip.id, "due strip prefers today over older overdue")
+        try expect(AgendaClock.dueAlert(items: [postponedToToday], now: alertNow).map { $0.item.id == postponedToToday.id && $0.due == date(2026, 10, 12, 10) } == true, "due strip shows yesterday occurrence postponed to today 10:00")
+        try expect(AgendaClock.dueAlert(items: [dailyAlert], now: alertNow).map { $0.day == date() } == true, "due strip shows today's overdue daily repeat")
+        try expect(AgendaClock.dueAlert(items: [tentativeToday], now: alertNow) == nil, "due strip skips tentative occurrence")
+        try expect(AgendaClock.dueAlert(items: [yesterdaySnoozed], now: alertNow) == nil, "due strip skips yesterday occurrence even with a reminder snoozed into today")
         let earlierUntimed = AgendaItem(title: "昨日未定时", date: date(2026, 10, 11), timeMinutes: nil)
         let olderUntimed = AgendaItem(title: "更早未定时", date: date(2026, 9, 22), timeMinutes: nil)
         let futureUntimed = AgendaItem(title: "明日未定时", date: date(2026, 10, 13), timeMinutes: nil)

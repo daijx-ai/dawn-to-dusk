@@ -161,7 +161,7 @@ struct AgendaView: View {
             let highlighted = store.highlightedFocus(now: now)
             let showsHero = section == .agenda || (highlighted.map { $0.isChecklist && store.isPinned($0) } == true)
             let earlier = (AgendaClock.overdue(items: store.items, now: now) + AgendaClock.earlierUnscheduled(items: store.items, now: now)).filter { AgendaClock.dayKey($0.displayDay) != AgendaClock.dayKey(store.selectedDay) }
-            let dueAlert = AgendaClock.overdue(items: store.items, now: now).last { o in !o.item.isTentative && o.item.reminderEnabled && (o.remindAt ?? .distantFuture) <= now }
+            let dueAlert = AgendaClock.dueAlert(items: store.items, now: now)
             VStack(spacing: 0) {
                 if controller.isQA && !store.settings.compact {
                     Text(L("隔离验收 · 测试数据，与正式清单无关"))
