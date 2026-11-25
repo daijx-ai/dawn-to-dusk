@@ -53,6 +53,15 @@ class HermesCaptureTests(unittest.TestCase):
             self.assertNotIn(ENV[key], visible)
             self.assertNotIn(key, self.calls[0][1]["env"])
 
+    def test_dated_title_with_relative_day_is_rejected_before_launch(self):
+        # 2026-11-25：“明天 8 点到望京西…”第二天还挂在顶部，标题里的“明天”成了错话
+        result = self.send({"title": "明天 8 点到望京西", "date": "2026-11-30", "time": "08:00"})
+        self.assertFalse(result["ok"]); self.assertEqual(result["status"], "invalid")
+        self.assertIn("相对日期", result["error"])
+        self.assertEqual(self.calls, [])
+        self.assertTrue(self.send({"title": "去怀柔领奖（8 点望京西坐接驳车）", "date": "2026-11-30", "time": "08:00"})["ok"])
+        self.assertTrue(self.send({"title": "明天买充电线"})["ok"])   # 没日期的清单不拦
+
     def test_capture_item_id_matches_query_and_change_case(self):
         result = self.send(runner=self.runner(update={"item_id": ITEM_ID.lower()}))
         self.assertEqual(result["item_id"], ITEM_ID.upper())

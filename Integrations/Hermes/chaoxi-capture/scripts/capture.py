@@ -91,6 +91,10 @@ def capture(payload, *, environment=None, runner=None, dry_run=False):
                 raise ValueError(key + " 必须是字符串")
         if "date" in payload:
             _day(payload["date"])
+            # 2026-11-25：有日期的事，标题里写“明天/今晚”第二天就成了错话（怀柔领奖那条在 11-25 晚上还写着“明天 8 点”）
+            rel = re.search(r"明天|明早|明晚|后天|今天|今晚|今早|下周|下星期|这周|本周", title)
+            if rel:
+                raise ValueError("标题里别写“" + rel.group(0) + "”这类相对日期：日期已经放在 date 里，把标题改成只写事，例如“去怀柔领奖（8 点望京西坐接驳车）”")
         if "time" in payload and re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", payload["time"].strip()) is None:
             raise ValueError("time 必须为有效的 HH:mm")
         duration = payload.get("duration_minutes", 0)
