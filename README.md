@@ -27,7 +27,7 @@
 打开「终端」，粘贴这一行回车，会同时装好朝夕和配套的[心里有数](https://github.com/daijx-ai/in-the-know)（菜单栏值班台，读朝夕的日程和清单，在那边点完成会同步勾掉朝夕里的那条），装好就是联动的：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/daijx-ai/in-the-know/main/install.sh | bash
+curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash
 ```
 
 只要朝夕：在末尾加 `-s -- --only chaoxi`。也可以到 [Releases](https://github.com/daijx-ai/dawn-to-dusk/releases) 下载 `Dawn-to-Dusk-<版本>.zip`，解压后把 `朝夕.app` 拖进「应用程序」。应用没有经过苹果公证，手动下载的第一次打开会被拦下：到「系统设置 → 隐私与安全性」最下面点「仍要打开」。

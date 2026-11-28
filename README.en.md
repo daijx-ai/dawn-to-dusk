@@ -26,7 +26,7 @@ Switch between Simplified Chinese and English in **Settings → Appearance → L
 Open Terminal and run this line. It installs Dawn to Dusk together with its companion app [In the Know](https://github.com/daijx-ai/in-the-know) (a menu bar duty board that reads your schedule and checklist; marking an item done there also checks it off here), already linked:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/daijx-ai/in-the-know/main/install.sh | bash
+curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash
 ```
 
 Dawn to Dusk only: append `-s -- --only chaoxi`. You can also download `Dawn-to-Dusk-<version>.zip` from [Releases](https://github.com/daijx-ai/dawn-to-dusk/releases) and drag `朝夕.app` into Applications. The app is not notarized, so a manually downloaded copy is blocked on first launch: open System Settings → Privacy & Security and click "Open Anyway".
