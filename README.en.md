@@ -21,11 +21,23 @@ Switch between Simplified Chinese and English in **Settings → Appearance → L
 - Skip one day of a repeating item or pause it for a date range; skipped days show as "Skipped" with one-click restore.
 - Optional read-only Feishu primary calendar sync. The app does not write to Feishu.
 
+## Install
+
+Open Terminal and run this line. It installs Dawn to Dusk together with its companion app [In the Know](https://github.com/daijx-ai/in-the-know) (a menu bar duty board that reads your schedule and checklist; marking an item done there also checks it off here), already linked:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/daijx-ai/in-the-know/main/install.sh | bash
+```
+
+Dawn to Dusk only: append `-s -- --only chaoxi`. You can also download `Dawn-to-Dusk-<version>.zip` from [Releases](https://github.com/daijx-ai/dawn-to-dusk/releases) and drag `朝夕.app` into Applications. The app is not notarized, so a manually downloaded copy is blocked on first launch: open System Settings → Privacy & Security and click "Open Anyway".
+
+To launch at login: Settings → Other → "Open Dawn to Dusk at login".
+
 ## Requirements
 
 - macOS 15 or later
-- Apple Silicon
-- Xcode Command Line Tools
+- Apple silicon or Intel (release builds are universal)
+- Xcode Command Line Tools to build from source
 
 ## Build and Run
 
@@ -72,4 +84,4 @@ This version adds the local `--change` interface (edit, delete and restore, one-
 
 ## License
 
-An overall code license has not yet been specified. `Resources/Maccy-LICENSE.txt` applies only to native material code adapted from Maccy, not to the rest of Dawn to Dusk.
+[MIT](LICENSE). `Resources/Maccy-LICENSE.txt` is the original (also MIT) license of the Maccy native material code that was adapted here.

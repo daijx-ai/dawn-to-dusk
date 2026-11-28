@@ -22,17 +22,30 @@
 - 重复事项可跳过某一天或暂停一段时间，被跳过的日期显示为「已跳过」，一键恢复
 - 可选飞书主日历只读同步；不会向飞书写入
 
+## 安装
+
+打开「终端」，粘贴这一行回车，会同时装好朝夕和配套的[心里有数](https://github.com/daijx-ai/in-the-know)（菜单栏值班台，读朝夕的日程和清单，在那边点完成会同步勾掉朝夕里的那条），装好就是联动的：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/daijx-ai/in-the-know/main/install.sh | bash
+```
+
+只要朝夕：在末尾加 `-s -- --only chaoxi`。也可以到 [Releases](https://github.com/daijx-ai/dawn-to-dusk/releases) 下载 `Dawn-to-Dusk-<版本>.zip`，解压后把 `朝夕.app` 拖进「应用程序」。应用没有经过苹果公证，手动下载的第一次打开会被拦下：到「系统设置 → 隐私与安全性」最下面点「仍要打开」。
+
+想开机自动打开：「设置 → 其他」里打开「登录后打开朝夕」。
+
 ## 系统要求
 
 - macOS 15 或更新版本
-- Apple Silicon
-- Xcode Command Line Tools
+- Apple 芯片或 Intel（发布包是通用二进制）
+- 从源码构建需要 Xcode Command Line Tools
 
 ## 构建和运行
 
 ```sh
-./scripts/build.sh
+./scripts/build.sh        # 通用二进制；只要本机架构：ARCHS=arm64 ./scripts/build.sh
 open build/朝夕.app
+./scripts/package.sh      # 打成发布用的 build/Dawn-to-Dusk-<版本>.zip
 ```
 
 运行检查脚本：
@@ -73,4 +86,4 @@ Hermes 捕获辅助脚本位于 `Integrations/Hermes/chaoxi-capture/scripts/capt
 
 ## 许可
 
-本项目尚未指定整体代码许可。`Resources/Maccy-LICENSE.txt` 只适用于从 Maccy 参考并改编的原生材质代码，不代表朝夕其余部分采用相同许可。
+[MIT](LICENSE)。`Resources/Maccy-LICENSE.txt` 是参考并改编的 Maccy 原生材质代码的原许可（同为 MIT）。
