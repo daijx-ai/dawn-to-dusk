@@ -14,6 +14,12 @@ struct ReminderPlan: Equatable {
 }
 
 enum ReminderPlanner {
+    /// Only repair reminders the system failed to retain. Never repeat a
+    /// delivered reminder or overwrite an accepted request on a partial read.
+    static func missing(_ plans: [ReminderPlan], accepted: Set<String>, now: Date) -> [ReminderPlan] {
+        plans.filter { $0.fireAt > now && !accepted.contains($0.id) }
+    }
+
     static func deliveredIsCurrent(occurrenceID: String, plannedDue: Double?, items: [AgendaItem], settings: AgendaSettings) -> Bool {
         guard settings.notifications else { return false }
         let bits = occurrenceID.split(separator: ":")
@@ -147,6 +153,7 @@ enum ReminderPlanner {
                 guard let oid = $0.request.content.userInfo["occurrenceID"] as? String else { return false }
                 return !ReminderPlanner.deliveredIsCurrent(occurrenceID: oid, plannedDue: $0.request.content.userInfo["plannedDue"] as? Double, items: items, settings: settings)
             }.map { $0.request.identifier })
+            var requests = [String: UNNotificationRequest]()
             if authorized { for plan in plans {
                 if generation != version { break }
                 let content = UNMutableNotificationContent()
@@ -157,6 +164,7 @@ enum ReminderPlanner {
                 if settings.sound { content.sound = UNNotificationSound(named: UNNotificationSoundName("soft.wav")) }
                 let components = AgendaClock.calendar.dateComponents([.timeZone, .year, .month, .day, .hour, .minute, .second], from: plan.fireAt)
                 let request = UNNotificationRequest(identifier: plan.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+                requests[plan.id] = request
                 if let old = existingByID[plan.id],
                    let trigger = old.trigger as? UNCalendarNotificationTrigger,
                    !trigger.repeats, trigger.dateComponents == components,
@@ -173,7 +181,25 @@ enum ReminderPlanner {
             // inventory has settled. Audit after that asynchronous propagation.
             try? await Task.sleep(for: .seconds(1))
             if generation != version { continue }
-            let scheduled = await center.pendingNotificationRequests()
+            var scheduled = await center.pendingNotificationRequests()
+            // A cold re-registration acknowledged all 60 requests, but only 49
+            // were retained. Re-read after each small, paced repair pass.
+            for _ in 0..<3 {
+                guard generation == version, authorized, !Task.isCancelled else { break }
+                let missing = ReminderPlanner.missing(plans, accepted: Set(scheduled.map(\.identifier)), now: Date())
+                guard !missing.isEmpty else { break }
+                for plan in missing {
+                    try? await Task.sleep(for: .milliseconds(180))
+                    guard generation == version, authorized, !Task.isCancelled else { break }
+                    guard plan.fireAt > Date(), let request = requests[plan.id] else { continue }
+                    do { try await center.add(request) }
+                    catch { permissionText = L("提醒排程失败：\(error.localizedDescription)") }
+                }
+                guard generation == version else { break }
+                try? await Task.sleep(for: .seconds(1))
+                scheduled = await center.pendingNotificationRequests()
+            }
+            if generation != version { continue }
             pendingCount = scheduled.count
             if let evidenceURL, generation == version {
                 // Read back what macOS actually accepted, rather than treating

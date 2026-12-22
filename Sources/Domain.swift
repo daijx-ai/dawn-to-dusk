@@ -293,16 +293,6 @@ enum AgendaClock {
             return $0.id < $1.id
         }
     }
-    static func seed(now: Date = Date()) -> [AgendaItem] {
-        // Only the first work start was confirmed; every other entry is an editable suggestion.
-        let day = calendar.date(from: DateComponents(year: 2026, month: 10, day: 12))!
-        let template: [(String, Int)] = [("起床", 440), ("早餐", 465), ("出门", 495), ("上班", 540), ("午餐", 735), ("下班", 1080), ("晚餐", 1140), ("整理", 1290), ("睡觉", 1380)]
-        return template.map { title, minute in
-            AgendaItem(title: title, date: day, timeMinutes: minute,
-                       category: title == "上班" || title == "下班" ? "工作" : "生活",
-                       isTentative: title != "上班", reminderEnabled: title == "上班")
-        }
-    }
 }
 
 // The rail always uses elapsed absolute minutes; readable cards may move independently.

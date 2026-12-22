@@ -192,8 +192,6 @@ struct AgendaCaptureReceiver {
         timer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in Task { @MainActor in self?.refreshTick() } }
         refreshStatus(); syncReminders(); refreshLogin()
         if !qa {
-            let hasRegistered = UserDefaults.standard.bool(forKey: "didConfigureLogin")
-            if !hasRegistered { setLoginEnabled(true); UserDefaults.standard.set(true, forKey: "didConfigureLogin") }
             notifications.refreshPermission(request: true)
         }
         applyCaptureReception(captureReceiver.becomeReady(day: AgendaClock.startOfDay(Date()), originatedCompact: store.settings.compact))
@@ -346,10 +344,6 @@ struct AgendaCaptureReceiver {
         if reception.hasInvalidCapture { store.error = L("这条待办链接的时间或内容无效，未创建任何安排。") }
         if reception.captureCount > 0 { presentCaptureRequests() }
         else if reception.shouldReveal || reception.hasInvalidCapture { showPanel() }
-    }
-    func addTemplate(on day: Date) {
-        let existing = Set(store.occurrences(on: day).map(\.title))
-        for var item in AgendaClock.seed() where !existing.contains(item.title) { item.id = UUID(); item.date = AgendaClock.startOfDay(day); item.isTentative = true; item.reminderEnabled = false; _ = store.upsert(item) }
     }
     private func syncReminders(force: Bool = false) { notifications.sync(items: store.items, settings: store.settings, force: force) }
     private func refreshTick() {

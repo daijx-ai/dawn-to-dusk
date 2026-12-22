@@ -70,7 +70,7 @@
 "保存安排" = "Save Event";
 "保存每次修改" = "Save Series";
 "保存这一次" = "Save This Occurrence";
-"保留损坏文件并重建模板" = "Keep Damaged File and Reset";
+"保留损坏文件并新建空日程" = "Keep Damaged File and Start Empty";
 "修改 %@" = "Edit %@";
 "修改安排" = "Edit Event";
 "修改每一次并保存" = "Update Series and Save";

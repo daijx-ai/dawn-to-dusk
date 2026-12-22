@@ -10,7 +10,8 @@ import Foundation
         let cal = AgendaClock.calendar
         let now = cal.date(from: DateComponents(year: 2026, month: 10, day: 12, hour: 8, minute: 0))!
         var settings = AgendaSettings()
-        let seed = AgendaClock.seed(now: now)
+        let seed = [AgendaItem(title: "早餐", date: AgendaClock.startOfDay(now), timeMinutes: 510, isTentative: true),
+                    AgendaItem(title: "上班", date: AgendaClock.startOfDay(now), timeMinutes: 540)]
         let plans = ReminderPlanner.plans(items: seed, settings: settings, now: now)
         check(plans.count == 2, "Only confirmed 09:00 receives lead and due notifications")
         check(plans.allSatisfy { $0.title == "上班" }, "Tentative schedules never notify")
@@ -46,6 +47,11 @@ import Foundation
         let lots = (0..<100).map { AgendaItem(title: "同日 \($0)", date: now, timeMinutes: 12 * 60) }
         let limited = ReminderPlanner.plans(items: lots, settings: settings, now: now)
         check(limited.count == 60 && Set(limited.map(\.id)).count == 60, "System capacity limits without duplicate identities")
+        let accepted = Set(limited.prefix(49).map(\.id)).union(["chaoxi-test"])
+        let missing = ReminderPlanner.missing(limited, accepted: accepted, now: now)
+        check(missing == Array(limited.suffix(11)), "A 49/60 system readback repairs only 11 missing IDs")
+        check(ReminderPlanner.missing(limited, accepted: accepted.union(missing.map(\.id)), now: now).isEmpty, "No duplicate after complete readback")
+        check(ReminderPlanner.missing(limited, accepted: accepted, now: limited.last!.fireAt).isEmpty, "A past reminder must not be re-enqueued")
         settings.leadMinutes = 10
         let thirtyOne = Array(lots.prefix(31))
         let priority = ReminderPlanner.plans(items: thirtyOne, settings: settings, now: now)

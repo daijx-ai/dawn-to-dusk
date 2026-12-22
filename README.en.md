@@ -6,6 +6,29 @@
 
 Switch between Simplified Chinese and English in **Settings → Appearance → Language / 语言**. Your event names and notes stay exactly as you wrote them.
 
+## Try it without an account
+
+**[Download the offline demo](demo.html)** using the download button on GitHub. Open the HTML file and select **English**. Click **Done** in In the Know, watch yesterday’s studio booking get checked off in Dawn to Dusk, then click **Undo**. This simulation uses fictional data and has no connection to installed apps.
+
+**Try the native app** on macOS 15 or later (Apple silicon or Intel). Save [the v1.3.1 ZIP](https://github.com/daijx-ai/dawn-to-dusk/releases/download/v1.3.1/Dawn-to-Dusk-1.3.1.zip) and [Try.command](scripts/Try.command) together. Keep their original names and leave the ZIP compressed. Double-click Try.command or open Terminal in that folder and run `/bin/zsh -f Try.command --en` for English. Look for the orange test banner, change today’s recording time, then check off “Check the microphone” under To-dos.
+
+The trial opens Dawn to Dusk alone, using a temporary schedule. It sends no system notifications, changes no login items and does not sync with In the Know. Right-click the menu bar icon and select **Quit Dawn to Dusk** to discard the trial schedule. A second window will not open if the app is already running. Times use Beijing time. Neither the trial nor basic two-app sync requires Feishu, WeChat or a model account.
+
+## Install on Mac
+
+- **Dawn to Dusk only**. Unzip the [release ZIP](https://github.com/daijx-ai/dawn-to-dusk/releases/latest) and drag `朝夕.app` into Applications. No developer tools are needed. The app is not notarized. If macOS blocks the first launch, verify the source before using **System Settings → Privacy & Security → Open Anyway**.
+- **Both apps**. Follow the [In the Know installer instructions](https://github.com/daijx-ai/in-the-know#readme) (in Chinese). The installer needs Python 3 from Apple’s Command Line Tools. It installs both apps in `~/Applications`, moves previous copies there to the Trash and sets In the Know to open at login. Daily AI scans are optional.
+
+To install both, review the [installer](https://github.com/daijx-ai/in-the-know/blob/main/install.sh) and run this in Terminal. This command skips AI scan setup.
+
+```sh
+curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash -s -- --no-ai
+```
+
+The public v1.3.1 build adds sample events dated October 12, 2026 on first launch and tries to register for login. Check **Settings → Other**. A fresh build from this source starts empty and lets you opt in to login launch. Existing entries and login items are left alone.
+
+**How the apps work together**. Dawn to Dusk keeps today’s schedule. On refresh, In the Know picks up unfinished one-off events from the last three days. Mark yesterday’s studio booking done there and it’s checked off in Dawn to Dusk too. Undated to-dos go into the ledger but may not increase the menu bar count. Scheduling, to-dos and reminders also work in Dawn to Dusk alone.
+
 ## Features
 
 - Edit, add, and remove events together from **Edit Schedule**. **Save Changes** applies the whole edit; **Cancel** discards it. Completed one-off events are hidden from the editor while their history is kept.
@@ -21,25 +44,9 @@ Switch between Simplified Chinese and English in **Settings → Appearance → L
 - Skip one day of a repeating item or pause it for a date range; skipped days show as "Skipped" with one-click restore.
 - Optional read-only Feishu primary calendar sync. The app does not write to Feishu.
 
-## Install
-
-Open Terminal and run this line. It installs Dawn to Dusk together with its companion app [In the Know](https://github.com/daijx-ai/in-the-know) (a menu bar duty board that reads your schedule and checklist; marking an item done there also checks it off here), already linked:
-
-```sh
-curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash
-```
-
-Dawn to Dusk only: append `-s -- --only chaoxi`. You can also download `Dawn-to-Dusk-<version>.zip` from [Releases](https://github.com/daijx-ai/dawn-to-dusk/releases) and drag `朝夕.app` into Applications. The app is not notarized, so a manually downloaded copy is blocked on first launch: open System Settings → Privacy & Security and click "Open Anyway".
-
-To launch at login: Settings → Other → "Open Dawn to Dusk at login".
-
-## Requirements
-
-- macOS 15 or later
-- Apple silicon or Intel (release builds are universal)
-- Xcode Command Line Tools to build from source
-
 ## Build and Run
+
+Building from source requires Xcode Command Line Tools.
 
 ```sh
 ./scripts/build.sh

@@ -12,6 +12,16 @@ import Darwin
     static func date(_ year: Int = 2026, _ month: Int = 10, _ day: Int = 12, _ hour: Int = 0, _ minute: Int = 0, _ second: Int = 0) -> Date {
         AgendaClock.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute, second: second))!
     }
+    // Preserve the original nine-item schedule as a legacy file and layout fixture.
+    static func legacySchedule() -> [AgendaItem] {
+        let times = [("起床", 440), ("早餐", 465), ("出门", 495), ("上班", 540), ("午餐", 735),
+                     ("下班", 1080), ("晚餐", 1140), ("整理", 1290), ("睡觉", 1380)]
+        return times.map { title, minute in
+            AgendaItem(title: title, date: date(), timeMinutes: minute,
+                       category: title == "上班" || title == "下班" ? "工作" : "生活",
+                       isTentative: title != "上班", reminderEnabled: title == "上班")
+        }
+    }
     @MainActor static func main() {
         do { try run(); print("PASS: \(checks) core checks") }
         catch let failure as Failure { fputs("FAIL: \(failure.message)\n", stderr); exit(1) }
@@ -71,7 +81,7 @@ import Darwin
         try expect(Set(manyPlaced.map(\.lane)).count == 40 && Set(manyPlaced.map(\.startY)) == [900], "40 simultaneous events keep independent lanes and exact anchors")
         let futureAxis = AgendaTimeline(day: date(2026, 10, 13), pointsPerMinute: 1.5)
         try expect(futureAxis.progress(at: date(2026, 10, 12, 23)) == 0, "tomorrow has no elapsed track")
-        let lifeRows = AgendaClock.occurrences(items: AgendaClock.seed(), on: date())
+        let lifeRows = AgendaClock.occurrences(items: legacySchedule(), on: date())
         let compactLife = CompactAgendaTimeline(rows: lifeRows, day: date(), now: date(2026, 10, 12, 8, 30))
         try expect(compactLife.rows.count == 9 && compactLife.height == 544, "nine life items leave room for larger reading text and the live Now gap")
         try expect(compactLife.insertionIndex == 3 && compactLife.rows[2].title == "出门" && compactLife.rows[3].title == "上班", "08:30 Now belongs between 08:15 departure and 09:00 work")
@@ -102,13 +112,6 @@ import Darwin
         let tinyCompact = AgendaPanelGeometry.normalized(CGRect(x: 40, y: 50, width: 100, height: 82), compact: true)
         try expect(tinyCompact.width == 220 && tinyCompact.height == 64 && tinyCompact.maxY == 132, "small capsule preserves its top edge")
         try expect(AgendaPanelGeometry.normalized(CGRect(x: 10, y: 20, width: 280, height: 360), compact: false).size == CGSize(width: 280, height: 360), "new minimum survives a persisted-frame roundtrip")
-
-        let seed = AgendaClock.seed(now: date(2026, 10, 11, 23, 59))
-        try expect(seed.count == 9, "nine template items")
-        try expect(seed.allSatisfy { $0.date == date() && $0.repeatRule == .none }, "template exact confirmed anchor and no assumed recurrence")
-        try expect(seed.filter { !$0.isTentative }.map(\.title) == ["上班"], "only work confirmed")
-        try expect(seed.filter(\.reminderEnabled).map(\.title) == ["上班"], "tentative seed silent")
-        try expect(seed.first(where: { $0.title == "上班" })?.timeMinutes == 540, "confirmed work at nine")
 
         var daily = AgendaItem(title: "每天", date: date(), timeMinutes: 600, repeatRule: .daily)
         daily.completedDays = ["2026-10-12"]
@@ -235,7 +238,7 @@ import Darwin
         try expect(try Data(contentsOf: corruptFile) == corruptBytes, "corrupt file not overwritten")
         try expect(corrupt.isDataLocked, "corrupt store exposes lock")
         try expect(corrupt.recoverCorruptFile() && !corrupt.isDataLocked, "explicit corrupt recovery unlocks only after save")
-        try expect(corrupt.items.count == 9 && AgendaStore(directory: corruptDir).items.count == 9, "recovery template persisted")
+        try expect(corrupt.items.isEmpty && AgendaStore(directory: corruptDir).items.isEmpty, "recovery never adds fictitious appointments")
         try expect(corrupt.recoveryBackupURL != nil && corrupt.recoveryBackupURL != corruptFile, "recovery backup path exposed")
         try expect(try Data(contentsOf: corrupt.recoveryBackupURL!) == corruptBytes, "recovery preserves exact corrupt source bytes")
         let recoveredBytes = try Data(contentsOf: corruptFile)
@@ -288,10 +291,17 @@ import Darwin
         try expect(!failStore.save() && failStore.items == saved && !failStore.settings.compact, "direct published mutations rollback on save failure")
         failStore.delete(future.id)
         try expect(failStore.items == saved, "failed delete never published")
-        let seedStore = AgendaStore(directory: root.appendingPathComponent("seed"))
-        try expect(seedStore.items.count == 9 && seedStore.error == nil, "seed initializes only empty new store")
-        seedStore.delete(seedStore.items[0].id)
-        try expect(AgendaStore(directory: seedStore.fileURL.deletingLastPathComponent()).items.count == 8, "deleted template not restored")
+        let freshDir = root.appendingPathComponent("fresh")
+        let fresh = AgendaStore(directory: freshDir)
+        try expect(fresh.items.isEmpty && fresh.error == nil && !fresh.isDataLocked, "a first launch must not create overdue sample items")
+        let initial = try Data(contentsOf: fresh.fileURL)
+        let document = try JSONSerialization.jsonObject(with: initial) as? [String: Any]
+        try expect((document?["items"] as? [Any])?.isEmpty == true, "save an empty document before the first edit")
+        try expect(fresh.addChecklistItem(title: "检查麦克风"), "first checklist item saves")
+        let restarted = AgendaStore(directory: freshDir)
+        try expect(restarted.items == fresh.items && restarted.items.count == 1, "restart preserves only the user's item")
+        restarted.delete(restarted.items[0].id)
+        try expect(AgendaStore(directory: freshDir).items.isEmpty, "deleting the last item does not populate the schedule")
 
         let batchStore = AgendaStore(directory: root.appendingPathComponent("batch"), seedIfEmpty: false)
         try expect(batchStore.upsert(undated), "batch fixture initial item")
@@ -600,7 +610,7 @@ import Darwin
         let fm = FileManager.default
         let dir = root.appendingPathComponent("checklist")
         let store = AgendaStore(directory: dir, seedIfEmpty: false)
-        let legacyItems = AgendaClock.seed() + [AgendaItem(title: "某天未定时", date: date(), timeMinutes: nil)]
+        let legacyItems = legacySchedule() + [AgendaItem(title: "某天未定时", date: date(), timeMinutes: nil)]
         try expect(store.upsertBatch(legacyItems), "checklist legacy fixture saved")
         let legacyBytes = try Data(contentsOf: store.fileURL)
         let old = AgendaStore(directory: dir, seedIfEmpty: false)
@@ -788,7 +798,7 @@ import Darwin
         let fm = FileManager.default
         let dir = root.appendingPathComponent("capture")
         let store = AgendaStore(directory: dir, seedIfEmpty: false)
-        try expect(store.upsertBatch(AgendaClock.seed()) && store.addChecklistItem(title: "已有清单"), "capture existing agenda and checklist fixtures")
+        try expect(store.upsertBatch(legacySchedule()) && store.addChecklistItem(title: "已有清单"), "capture existing agenda and checklist fixtures")
         store.settings.appearanceMode = .dark; store.settings.accentColor = .purple
         try expect(store.save(), "capture existing appearance settings fixture")
         let legacyItems = store.items, legacySettings = store.settings

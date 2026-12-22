@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>朝夕 × 心里有数 · 离线演示</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3eb;color:#153b34;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(928px,92%);margin:clamp(20px,7vh,80px) auto 28px}
+header,.line,h2{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{font-size:14px;font-weight:600;border-bottom:1px solid #ccd3c9;padding-bottom:14px}
+button,summary{font:inherit;cursor:pointer}
+button{color:inherit;background:none;border:0;padding:6px 10px;border-radius:9px}
+button:focus-visible,summary:focus-visible{outline:3px solid #da8548;outline-offset:4px}
+#lang{border:1px solid #b4c3b9}
+h1{font-size:clamp(29px,4vw,44px);line-height:1.23;letter-spacing:-.03em;margin:28px 0 8px}
+p,h2{margin:0}
+p,small,details{color:#52685f}
+.panels{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin:28px 0 18px}
+section{border-radius:22px;padding:clamp(20px,3.3vw,34px);background:#fffefa;box-shadow:0 10px 22px #31423009}
+h2{font-size:21px;line-height:30px;margin-bottom:20px}
+small{font-size:14px;font-weight:500}
+.line{justify-content:flex-start;min-height:66px;border-top:1px solid #e1e6dd}
+time{display:block;min-width:102px;font-size:14px;color:#62766e;font-variant-numeric:tabular-nums}
+.line b{font-weight:550}
+.line:first-of-type time{color:#98512f}
+.check{display:inline-flex;justify-content:center;align-items:center;flex:none;width:20px;height:20px;border-radius:50%;border:1.6px solid #97aca0;font-weight:bold}
+.checked b{text-decoration:line-through;color:#65766d}
+.checked .check{background:#23735b;border-color:transparent;color:white}
+.board{background:#123e37;color:#fffef6;display:flex;flex-direction:column}
+#count{border-radius:20px;min-width:34px;text-align:center;background:#ffffff18;font-size:17px}
+.board small{color:#c4d9cf}
+#task{font-size:24px;line-height:1.25;margin:7px 0;font-weight:600}
+#hint{color:#d0e3d9;font-size:15px;margin-bottom:22px}
+#action{margin-top:auto;background:#f5dc95;color:#143932;font-weight:650;padding:12px}
+#action:hover{background:#ffe9b0}
+#action:active{transform:translateY(1px)}
+summary{color:#214f42;font-weight:600;padding:10px 0}
+details{font-size:15px}
+footer{font-size:13px;color:#5c6c63;margin-top:16px}
+:lang(zh-Hans) .en,:lang(en) .zh,[hidden]{display:none!important}
+@media(max-width:700px){
+ .panels{grid-template-columns:1fr;gap:10px;margin:20px 0 6px}
+ section{padding:16px 18px}h2{margin-bottom:12px;font-size:19px}
+ .line{min-height:46px;gap:10px}time{min-width:86px;font-size:13px}
+ #task{font-size:21px}#hint{margin-bottom:12px}h1{margin-top:18px}
+}
+</style>
+<main>
+<header>
+  <span class="zh">朝夕 × 心里有数　/　离线演示</span>
+  <span class="en">Dawn to Dusk × In the Know · Offline demo</span>
+  <button id="lang">English</button>
+</header>
+<h1><span class="zh">下午要录播客，昨天订好棚了吗？</span><span class="en">Recording today. Did I book the studio?</span></h1>
+<p class="zh">朝夕记着今天的时间，心里有数把昨天没勾的事捞了回来。</p>
+<p class="en">Dawn to Dusk keeps today’s schedule. In the Know brings back yesterday’s unfinished booking.</p>
+<div class="panels">
+  <section>
+    <h2><span class="zh">朝夕</span><span class="en">Dawn to Dusk</span><small class="zh">日程与清单</small><small class="en">Schedule &amp; to-dos</small></h2>
+    <div class="line" id="booking"><time><span class="zh">昨天</span><span class="en">Yesterday</span> 09:00</time><span class="check" id="tick"></span><b class="zh">确认录音棚</b><b class="en">Confirm the studio booking</b></div>
+    <div class="line"><time><span class="zh">今天</span><span class="en">Today</span> 15:00</time><span class="check"></span><b class="zh">录播客</b><b class="en">Record the podcast</b></div>
+    <div class="line"><time><span class="zh">清单</span><span class="en">To-dos</span></time><span class="check"></span><b class="zh">检查麦克风</b><b class="en">Check the microphone</b></div>
+  </section>
+  <section class="board">
+    <h2><span class="zh">心里有数</span><span class="en">In the Know</span><span id="count">1</span></h2>
+    <div aria-live="polite" aria-atomic="true">
+      <small id="status"></small>
+      <div id="task"></div><p id="hint"></p>
+    </div>
+    <button id="action"></button>
+  </section>
+</div>
+<details>
+  <summary><span class="zh">为什么只出现了 1 件？</span><span class="en">Why just one item?</span></summary>
+  <p class="zh">今天的录制留在朝夕提醒。没有日期的「检查麦克风」进了心里有数的总账，但不计入这次菜单栏数字。昨天的订棚是一次性安排，还没勾选，所以会在刷新后出现。示例按两款应用的默认设置演示，未开启 AI 扫描。</p>
+  <p class="en">Today’s recording stays on the schedule. The undated mic check goes into the ledger but doesn’t count toward this menu bar total. Yesterday’s unchecked one-off booking appears on refresh. This example uses the default setup with AI scanning off.</p>
+</details>
+<footer><span class="zh">虚拟数据演示，未连接已安装的应用。刷新页面即可重来。</span><span class="en">Simulation with fictional data. No connection to installed apps. Reload to start over.</span></footer>
+</main>
+<script>
+const get = id => document.getElementById(id)
+let done = false
+let english = location.hash === '#en'
+function render() {
+  const label = (zh, en) => english ? en : zh
+  document.documentElement.lang = label('zh-Hans','en')
+  document.title = label('朝夕 × 心里有数 · 离线演示','Dawn to Dusk × In the Know · Offline demo')
+  get('lang').textContent = label('English','简体中文')
+  get('booking').classList.toggle('checked', done)
+  get('tick').textContent = done ? '✓' : ''
+  get('count').textContent = done ? '0' : '1'
+  get('status').textContent = done ? label('已完成','Done') : label('需要你动手','Needs your attention')
+  get('task').textContent = done ? label('订棚已确认','Studio confirmed') : label('确认录音棚','Confirm the studio booking')
+  get('hint').textContent = done
+    ? label('朝夕里也勾好了，今天的录制时间没变。','Checked off in Dawn to Dusk. Today’s recording time stays the same.')
+    : label('假设刚收到确认短信，点「完成」看看朝夕。','Imagine the confirmation just came in. Click Done and check the schedule.')
+  get('action').textContent = done ? label('撤销','Undo') : label('完成','Done')
+}
+get('action').onclick = () => { done = !done; render() }
+get('lang').onclick = () => { english = !english; render() }
+render()
+</script>
+</html>

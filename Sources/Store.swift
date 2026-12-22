@@ -116,7 +116,8 @@ private struct AgendaUndoStep {
                 self.error = L("日程文件无法读取，原文件已保留。请先恢复或移走损坏文件，再重新打开朝夕。\(error.localizedDescription)")
             }
         } else if seedIfEmpty {
-            _ = commit(AgendaClock.seed(), settings: settings, remember: false)
+            // The read-only CLI needs a document even before the first user edit.
+            _ = commit([], settings: settings, remember: false)
         }
     }
 
@@ -495,7 +496,7 @@ private struct AgendaUndoStep {
         do {
             guard let backup = try preserveCurrentFile(prefix: "corrupt") else { throw StoreError.invalid(L("待恢复文件已不存在")) }
             recoveryBackupURL = backup
-            return commit(AgendaClock.seed(), settings: AgendaSettings(), receipts: [:], syncState: nil, replaceSyncState: true, changeReceipts: [:], changeLog: [], remember: false, allowLocked: true)
+            return commit([], settings: AgendaSettings(), receipts: [:], syncState: nil, replaceSyncState: true, changeReceipts: [:], changeLog: [], remember: false, allowLocked: true)
         } catch {
             self.error = L("恢复失败，原文件未替换：\(error.localizedDescription)")
             return false

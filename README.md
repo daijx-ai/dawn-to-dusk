@@ -6,6 +6,29 @@
 
 支持简体中文和 English，可在「设置 → 外观 → 语言 / Language」即时切换。日程名称和备注保留你输入的内容。
 
+## 先体验，不用登录
+
+**[下载双应用离线示例](demo.html)**。在 GitHub 文件页点下载按钮，双击下载的 HTML。试着在心里有数里点「完成」，看看朝夕昨天的「确认录音棚」是否也打了勾，再点「撤销」。这是虚拟数据模拟，不连接本机应用。
+
+**试用原生朝夕**（macOS 15 及以上，Apple 芯片或 Intel）。下载 [朝夕 1.3.1 压缩包](https://github.com/daijx-ai/dawn-to-dusk/releases/download/v1.3.1/Dawn-to-Dusk-1.3.1.zip) 和 [Try.command](scripts/Try.command)，放在同一个文件夹，保留原文件名，先别解压。双击 Try.command，或在该文件夹打开终端，运行 `/bin/zsh -f Try.command`。看到橙色测试提示后，改一下今天的录制时间，再切到「清单」勾掉「检查麦克风」。
+
+试用只打开朝夕，使用临时目录，不接入心里有数，不发系统通知，不更改登录项。右键菜单栏图标选「退出朝夕」后清除临时日程。朝夕已有窗口时不会打开第二个。日程按北京时间显示。试用和两款应用的基本联动都不需要飞书、微信或模型账号。
+
+## 安装到 Mac
+
+- **只装朝夕**。解压 [正式版 ZIP](https://github.com/daijx-ai/dawn-to-dusk/releases/latest)，将 `朝夕.app` 拖入「应用程序」。不需要开发工具。应用未经苹果公证，首次打开可能被 macOS 拦下。仅在核实来源后，到「系统设置 → 隐私与安全性」查看「仍要打开」。
+- **同时安装心里有数**。按[组合安装说明](https://github.com/daijx-ai/in-the-know#readme)操作。需要苹果命令行开发者工具中的 Python 3。安装脚本会将两款应用装到 `~/Applications`，把同名旧版移入废纸篓，并设置心里有数登录启动。日常 AI 扫描可不开。
+
+如果确认要安装两款应用，可先阅读[安装脚本](https://github.com/daijx-ai/in-the-know/blob/main/install.sh)，再在终端运行以下命令。这里默认不开 AI 扫描。
+
+```sh
+curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash -s -- --no-ai
+```
+
+公开版 1.3.1 第一次打开会写入 2026 年 10 月 12 日的示例作息，并尝试登记登录启动。可在「设置 → 其他」检查登录项。当前源码首次打开是空日程，登录启动由你开启。已有记录和登录项保持原样。
+
+**看两款应用怎么配合**。朝夕负责今天几点做什么，心里有数会在刷新时找出前 3 天没勾的单次日程。例如昨天忘了勾「确认录音棚」，今天在心里有数点「完成」，朝夕也会勾上。没有日期的清单项会进总账，但不一定计入菜单栏数字。朝夕单独使用也能安排日程、记待办和接收提醒。
+
 ## 功能
 
 - 日程与跨天保留的待办清单
@@ -22,25 +45,9 @@
 - 重复事项可跳过某一天或暂停一段时间，被跳过的日期显示为「已跳过」，一键恢复
 - 可选飞书主日历只读同步；不会向飞书写入
 
-## 安装
-
-打开「终端」，粘贴这一行回车，会同时装好朝夕和配套的[心里有数](https://github.com/daijx-ai/in-the-know)（菜单栏值班台，读朝夕的日程和清单，在那边点完成会同步勾掉朝夕里的那条），装好就是联动的：
-
-```sh
-curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash
-```
-
-只要朝夕：在末尾加 `-s -- --only chaoxi`。也可以到 [Releases](https://github.com/daijx-ai/dawn-to-dusk/releases) 下载 `Dawn-to-Dusk-<版本>.zip`，解压后把 `朝夕.app` 拖进「应用程序」。应用没有经过苹果公证，手动下载的第一次打开会被拦下：到「系统设置 → 隐私与安全性」最下面点「仍要打开」。
-
-想开机自动打开：「设置 → 其他」里打开「登录后打开朝夕」。
-
-## 系统要求
-
-- macOS 15 或更新版本
-- Apple 芯片或 Intel（发布包是通用二进制）
-- 从源码构建需要 Xcode Command Line Tools
-
 ## 构建和运行
+
+从源码构建需要 Xcode Command Line Tools。
 
 ```sh
 ./scripts/build.sh        # 通用二进制；只要本机架构：ARCHS=arm64 ./scripts/build.sh

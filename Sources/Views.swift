@@ -227,7 +227,7 @@ struct AgendaView: View {
                 if let error = store.error {
                     VStack(alignment: .leading, spacing: 7) {
                       HStack(alignment: .top) { Image(systemName: "exclamationmark.triangle"); Text(error).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true) }
-                      if store.isDataLocked { Button(L("保留损坏文件并重建模板")) { _ = store.recoverCorruptFile() }.font(.system(size: 12)); Button(L("从备份恢复…")) { controller.restoreData() }.font(.system(size: 12)) }
+                      if store.isDataLocked { Button(L("保留损坏文件并新建空日程")) { _ = store.recoverCorruptFile() }.font(.system(size: 12)); Button(L("从备份恢复…")) { controller.restoreData() }.font(.system(size: 12)) }
                     }
                         .foregroundStyle(palette.warning).padding(12).frame(maxWidth: .infinity, alignment: .leading).background(palette.controlFill)
                 }

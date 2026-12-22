@@ -26,8 +26,9 @@ import Darwin
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: root) }
         let store = AgendaStore(directory: root.appendingPathComponent("store"), seedIfEmpty: false)
-        let oldItems = AgendaClock.seed() + [AgendaItem(title: "某天未定时", date: date(12), timeMinutes: nil),
-                                           AgendaItem(title: "每天用户事项", date: date(12), timeMinutes: 800, repeatRule: .daily, completedDays: ["2026-10-12"])]
+        let oldItems = [AgendaItem(title: "本地安排", date: date(12), timeMinutes: 540),
+                        AgendaItem(title: "某天未定时", date: date(12), timeMinutes: nil),
+                        AgendaItem(title: "每天用户事项", date: date(12), timeMinutes: 800, repeatRule: .daily, completedDays: ["2026-10-12"])]
         try expect(store.upsertBatch(oldItems), "legacy source-free fixtures")
         let captureRequest = AgendaCaptureRequest(requestID: "feishu-preserve-ledger", title: "用户已有清单", source: "hermes")
         let captured = store.capture(captureRequest, now: date(12, 11))
