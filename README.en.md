@@ -10,7 +10,7 @@ Switch between Simplified Chinese and English in **Settings → Appearance → L
 
 **[Download the offline demo](demo.html)** using the download button on GitHub. Open the HTML file and select **English**. Click **Done** in In the Know, watch yesterday’s studio booking get checked off in Dawn to Dusk, then click **Undo**. This simulation uses fictional data and has no connection to installed apps.
 
-**Try the native app** on macOS 15 or later (Apple silicon or Intel). Save [the v1.3.1 ZIP](https://github.com/daijx-ai/dawn-to-dusk/releases/download/v1.3.1/Dawn-to-Dusk-1.3.1.zip) and [Try.command](scripts/Try.command) together. Keep their original names and leave the ZIP compressed. Double-click Try.command or open Terminal in that folder and run `/bin/zsh -f Try.command --en` for English. Look for the orange test banner, change today’s recording time, then check off “Check the microphone” under To-dos.
+**Try the native app** on macOS 15 or later (Apple silicon or Intel). Save [the v1.3.2 ZIP](https://github.com/daijx-ai/dawn-to-dusk/releases/download/v1.3.2/Dawn-to-Dusk-1.3.2.zip) and [Try.command](scripts/Try.command) together. Keep their original names and leave the ZIP compressed. Double-click Try.command or open Terminal in that folder and run `/bin/zsh -f Try.command --en` for English. Look for the orange test banner, change today’s recording time, then check off “Check the microphone” under To-dos.
 
 The trial opens Dawn to Dusk alone, using a temporary schedule. It sends no system notifications, changes no login items and does not sync with In the Know. Right-click the menu bar icon and select **Quit Dawn to Dusk** to discard the trial schedule. A second window will not open if the app is already running. Times use Beijing time. Neither the trial nor basic two-app sync requires Feishu, WeChat or a model account.
 
@@ -25,7 +25,7 @@ To install both, review the [installer](https://github.com/daijx-ai/in-the-know/
 curl -fsSL https://github.com/daijx-ai/in-the-know/releases/latest/download/install.sh | bash -s -- --no-ai
 ```
 
-The public v1.3.1 build adds sample events dated October 12, 2026 on first launch and tries to register for login. Check **Settings → Other**. A fresh build from this source starts empty and lets you opt in to login launch. Existing entries and login items are left alone.
+The first launch starts with an empty schedule. To open the app at login, turn it on in **Settings → Other**. When you upgrade from v1.3.1, existing entries and login items are left alone (v1.3.1 registered itself for login; you can turn that off in the same place).
 
 **How the apps work together**. Dawn to Dusk keeps today’s schedule. On refresh, In the Know picks up unfinished one-off events from the last three days. Mark yesterday’s studio booking done there and it’s checked off in Dawn to Dusk too. Undated to-dos go into the ledger but may not increase the menu bar count. Scheduling, to-dos and reminders also work in Dawn to Dusk alone.
 
@@ -77,7 +77,11 @@ The Hermes capture helper at `Integrations/Hermes/chaoxi-capture/scripts/capture
 
 ## Version
 
-**1.3.1 (build 19)**
+**1.3.2 (build 20)**
+
+The first launch no longer adds sample events or registers the app for login. After scheduling reminders, the app reads back what macOS kept and re-adds any that were dropped. If the data file is damaged, the original is kept and an empty schedule is created.
+
+### 1.3.1 (build 19)
 
 The yellow overdue strip at the top now only shows something due today; unfinished one-time items from earlier days stay on the timeline but no longer occupy the strip.
 

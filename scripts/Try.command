@@ -3,18 +3,18 @@
 set -eu
 export PATH=/usr/bin:/bin
 export TZ=Asia/Shanghai
-archive="${0:A:h}/Dawn-to-Dusk-1.3.1.zip"
+archive="${0:A:h}/Dawn-to-Dusk-1.3.2.zip"
 if [[ ! -f "$archive" ]]; then
-  print -u2 '请把 Dawn-to-Dusk-1.3.1.zip 放到 Try.command 旁边，不用解压。'
-  print -u2 'Put Dawn-to-Dusk-1.3.1.zip next to Try.command. Leave it zipped.'
+  print -u2 '请把 Dawn-to-Dusk-1.3.2.zip 放到 Try.command 旁边，不用解压。'
+  print -u2 'Put Dawn-to-Dusk-1.3.2.zip next to Try.command. Leave it zipped.'
   exit 1
 fi
 work=$(mktemp -d /private/tmp/ChaoxiTrial.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 cp "$archive" "$work/app.zip"
 digest=$(shasum -a 256 < "$work/app.zip")
-if [[ ${digest%% *} != 4689efcd415f72a3e35c0ddd924e45a95a4db193b4ddb882c938754ca7bcbbfb ]]; then
-  print -u2 '文件与朝夕 1.3.1 发布包不符，未启动。 / Unexpected archive. Download the original v1.3.1 release.'
+if [[ ${digest%% *} != a9349f2aba83a7235342027b0fc5dcf09aafef37ca55fefb0681bd1a1733de7d ]]; then
+  print -u2 '文件与朝夕 1.3.2 发布包不符，未启动。 / Unexpected archive. Download the original v1.3.2 release.'
   exit 1
 fi
 ditto -x -k "$work/app.zip" "$work"
